@@ -12,6 +12,8 @@ import { ButtonLink } from "@/components/ui/button";
 import { Photo } from "@/components/common/photo";
 import { Reveal } from "@/components/common/reveal";
 import { SectionHeading } from "@/components/common/section-heading";
+import { JsonLd } from "@/lib/json-ld";
+import { breadcrumbSchema, serviceSchema } from "@/lib/schema";
 
 type Params = Promise<{ slug: string }>;
 
@@ -34,6 +36,7 @@ export default async function SolutionRoute({ params }: { params: Params }) {
 
   return (
     <>
+      <JsonLd data={[serviceSchema(s), breadcrumbSchema(`/solutions/${s.slug}`)]} />
       <PageHero
         eyebrow={s.eyebrow}
         title={s.name}

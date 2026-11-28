@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronDown, Menu, X } from "lucide-react";
@@ -15,14 +15,23 @@ const items = mainNav as readonly NavItem[];
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const router = useRouter();
   const reduce = useReducedMotion();
   const [scrollState, setScrollState] = useState({ pathname, scrolled: false });
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const scrolled = scrollState.pathname === pathname && scrollState.scrolled;
-  // Keep the Insights section and plain policy pages light, including on direct loads.
-  const lightPage = pathname.startsWith("/insights") || pathname.startsWith("/privacy-policy") || pathname.startsWith("/terms");
+  // Plain-text articles and policy pages stay light; the Insights listing uses the shared scroll theme.
+  const lightPage = (pathname.startsWith("/insights/") && pathname !== "/insights/") || pathname.startsWith("/privacy-policy") || pathname.startsWith("/terms");
   const lightHeader = !mobileOpen && (lightPage || scrolled);
+
+  useEffect(() => {
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (connection?.saveData || ["slow-2g", "2g"].includes(connection?.effectiveType ?? "")) return;
+    // Warm the main routes, including destinations hidden in mobile/dropdown menus.
+    const timer = window.setTimeout(() => items.forEach((item) => router.prefetch(item.href)), 250);
+    return () => window.clearTimeout(timer);
+  }, [router]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -165,8 +174,12 @@ export function SiteHeader() {
                 <li
                   key={item.href}
                   className="relative"
-                  onMouseEnter={() => setOpenMenu(item.label)}
-                  onMouseLeave={() => setOpenMenu(null)}
+                  onPointerEnter={(event) => {
+                    if (event.pointerType === "mouse") setOpenMenu(item.label);
+                  }}
+                  onPointerLeave={(event) => {
+                    if (event.pointerType === "mouse") setOpenMenu(null);
+                  }}
                   onKeyDown={(e) => e.key === "Escape" && setOpenMenu(null)}
                   onBlur={(e) => {
                     if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpenMenu(null);
@@ -177,38 +190,38 @@ export function SiteHeader() {
                     className={linkClass}
                     aria-expanded={open}
                     aria-controls={`menu-${item.label.toLowerCase()}`}
-                    onClick={() => setOpenMenu(open ? null : item.label)}
+                    onClick={(event) => {
+                      const pointerType = (event.nativeEvent as PointerEvent).pointerType;
+                      const mouseClick = event.detail > 0 && (pointerType === "mouse" ||
+                        (!pointerType && window.matchMedia("(hover: hover)").matches));
+                      setOpenMenu(mouseClick || !open ? item.label : null);
+                    }}
                   >
                     {item.label}
                     <ChevronDown className={cn("size-4 transition-transform duration-300", open && "rotate-180")} aria-hidden="true" />
                     {active && <span className={cn("absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full", lightHeader ? "bg-brand-green" : "bg-turf")} />}
                   </button>
-                  <AnimatePresence>
-                    {open && (
-                      <motion.div
-                        id={`menu-${item.label.toLowerCase()}`}
-                        initial={reduce ? false : { opacity: 0, y: 12, scale: 0.98 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={reduce ? undefined : { opacity: 0, y: 8, scale: 0.98 }}
-                        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                        className="absolute left-1/2 top-full z-50 mt-3 w-[22rem] -translate-x-1/2 overflow-hidden rounded-3xl border border-line bg-white p-2 shadow-[0_30px_80px_-30px_rgba(14,21,24,0.45)]"
-                      >
-                        <Link href={item.href} className="block rounded-2xl px-4 py-3 text-sm font-semibold text-brand-green hover:bg-turf-soft/50">
+                  {open && (
+                    <div id={`menu-${item.label.toLowerCase()}`} className="absolute left-1/2 top-full z-50 w-[22rem] -translate-x-1/2 pt-3">
+                      <div className="rounded-3xl border border-line bg-white p-2 shadow-[0_30px_80px_-30px_rgba(14,21,24,0.45)]">
+                        <Link href={item.href} prefetch onNavigate={() => setOpenMenu(null)} className="block rounded-2xl px-4 py-3 text-sm font-semibold text-brand-green hover:bg-turf-soft/50">
                           View all {item.label.toLowerCase()} →
                         </Link>
                         {item.children.map((child) => (
                           <Link
                             key={child.href}
                             href={child.href}
+                            prefetch
+                            onNavigate={() => setOpenMenu(null)}
                             className={cn("block rounded-2xl px-4 py-3 transition-colors hover:bg-paper", isActive(child.href) && "bg-paper")}
                           >
                             <span className="block font-display text-[0.95rem] font-semibold text-charcoal">{child.label}</span>
                             {child.description && <span className="mt-0.5 block text-xs text-muted">{child.description}</span>}
                           </Link>
                         ))}
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                      </div>
+                    </div>
+                  )}
                 </li>
               );
             })}
@@ -246,18 +259,15 @@ export function SiteHeader() {
             initial={reduce ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={reduce ? undefined : { opacity: 0 }}
-            transition={{ duration: 0.35 }}
+            transition={{ duration: 0.12 }}
             className="fixed inset-0 z-40 overflow-y-auto bg-charcoal text-white xl:hidden"
           >
             <div className="bg-grid-pitch absolute inset-0 opacity-40" aria-hidden="true" />
             <div className="relative mx-auto flex min-h-full max-w-xl flex-col px-6 pb-12 pt-28">
               <ul className="space-y-1">
-                {items.map((item, i) => (
-                  <motion.li
+                {items.map((item) => (
+                  <li
                     key={item.href}
-                    initial={reduce ? false : { opacity: 0, x: -16 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.05 + i * 0.04, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
                     className="border-b border-white/10"
                   >
                     {item.children ? (
@@ -267,23 +277,23 @@ export function SiteHeader() {
                           <ChevronDown className="size-5 transition-transform group-open:rotate-180" aria-hidden="true" />
                         </summary>
                         <div className="space-y-1 pb-4 pl-1">
-                          <Link href={item.href} className="block py-2 text-sm text-turf">View all {item.label.toLowerCase()}</Link>
+                          <Link href={item.href} onNavigate={() => setMobileOpen(false)} className="block py-2 text-sm text-turf">View all {item.label.toLowerCase()}</Link>
                           {item.children.map((child) => (
-                            <Link key={child.href} href={child.href} className="block py-2 text-[0.95rem] text-white/80 hover:text-white">
+                            <Link key={child.href} href={child.href} onNavigate={() => setMobileOpen(false)} className="block py-2 text-[0.95rem] text-white/80 hover:text-white">
                               {child.label}
                             </Link>
                           ))}
                         </div>
                       </details>
                     ) : (
-                      <Link href={item.href} className="block py-4 font-display text-2xl font-semibold" aria-current={isActive(item.href) ? "page" : undefined}>
+                      <Link href={item.href} onNavigate={() => setMobileOpen(false)} className="block py-4 font-display text-2xl font-semibold" aria-current={isActive(item.href) ? "page" : undefined}>
                         {item.label}
                       </Link>
                     )}
-                  </motion.li>
+                  </li>
                 ))}
               </ul>
-              <ButtonLink href="/contact" size="lg" className="mt-10 w-full">
+              <ButtonLink href="/contact" onNavigate={() => setMobileOpen(false)} size="lg" className="mt-10 w-full">
                 Get a Quote
               </ButtonLink>
             </div>

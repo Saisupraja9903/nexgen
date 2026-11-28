@@ -1,6 +1,5 @@
 import { Photo } from "@/components/common/photo";
 import { Eyebrow } from "@/components/common/section-heading";
-import { Reveal, ImageReveal } from "@/components/common/reveal";
 import { imageSizes } from "@/content/image-sizes";
 import { cn } from "@/lib/utils";
 
@@ -36,20 +35,14 @@ export function PageHero({ eyebrow, title, description, image, imageAlt, imageCl
 
   const copy = (
     <>
-      <Reveal>
-        <Eyebrow tone="dark">{eyebrow}</Eyebrow>
-      </Reveal>
-      <Reveal delay={0.1}>
-        <h1 className={cn("font-display font-bold leading-[0.98] text-balance", fullBleed ? "max-w-4xl text-5xl md:text-7xl lg:text-8xl" : "text-[2.6rem] sm:text-5xl md:text-6xl xl:text-7xl")}>
-          {title}
-        </h1>
-      </Reveal>
+      <Eyebrow tone="dark">{eyebrow}</Eyebrow>
+      <h1 className={cn("font-display font-bold leading-[0.98] text-balance", fullBleed ? "max-w-4xl text-5xl md:text-7xl lg:text-8xl" : "text-[2.6rem] sm:text-5xl md:text-6xl xl:text-7xl")}>
+        {title}
+      </h1>
       {description && (
-        <Reveal delay={0.2}>
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/75 md:text-lg">{description}</p>
-        </Reveal>
+        <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/75 md:text-lg">{description}</p>
       )}
-      {children && <Reveal delay={0.3} className="mt-7 flex flex-wrap gap-4">{children}</Reveal>}
+      {children && <div className="mt-7 flex flex-wrap gap-4">{children}</div>}
     </>
   );
 
@@ -75,11 +68,11 @@ export function PageHero({ eyebrow, title, description, image, imageAlt, imageCl
       <div className="mx-auto grid w-full max-w-[1440px] items-center gap-8 px-5 pb-12 pt-28 md:gap-10 md:px-10 md:pb-16 md:pt-32 lg:grid-cols-2 lg:gap-12 xl:grid-cols-[minmax(0,1fr)_560px]">
         <div className="min-w-0">{copy}</div>
         <div className="flex min-w-0 items-center justify-center lg:justify-start">
-          <ImageReveal className={cn("relative mx-auto w-full max-w-[560px] overflow-hidden rounded-[2rem] border border-white/10 bg-brand-slate-deep shadow-[0_40px_120px_-40px_rgba(0,0,0,0.8)]", imageClassName)}>
+          <div className={cn("relative mx-auto w-full max-w-[560px] overflow-hidden rounded-[2rem] border border-white/10 bg-brand-slate-deep shadow-[0_40px_120px_-40px_rgba(0,0,0,0.8)]", imageClassName)}>
             <div className="relative w-full" style={{ aspectRatio: String(panelAspect) }}>
               <Photo src={image} alt={imageAlt} priority sizes="(min-width:1280px) 560px, (min-width:1024px) 45vw, (min-width:640px) 560px, 100vw" position={position} />
             </div>
-          </ImageReveal>
+          </div>
         </div>
       </div>
     </section>

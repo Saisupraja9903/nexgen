@@ -1,10 +1,12 @@
+import { JsonLd } from "@/lib/json-ld";
+import { breadcrumbSchema } from "@/lib/schema";
 import type { Metadata } from "next";
-import { departments, teamMembers } from "@/content/team";
+import { departments } from "@/content/team";
 import { buildMetadata } from "@/lib/seo";
 import { PageHero } from "@/components/layout/page-hero";
 import { Reveal } from "@/components/common/reveal";
 import { SectionHeading } from "@/components/common/section-heading";
-import { Photo } from "@/components/common/photo";
+import { TeamSection } from "@/components/team/team-section";
 import { ButtonLink } from "@/components/ui/button";
 
 export const metadata: Metadata = buildMetadata({
@@ -16,6 +18,7 @@ export const metadata: Metadata = buildMetadata({
 export default function TeamPage() {
   return (
     <>
+      <JsonLd data={breadcrumbSchema("/team")} />
       <PageHero
         compact
         eyebrow="Our team"
@@ -49,31 +52,7 @@ export default function TeamPage() {
         </div>
       </section>
 
-      {teamMembers.length > 0 && (
-      <section className="bg-white py-24 md:py-32">
-        <div className="mx-auto max-w-[1440px] px-5 md:px-10">
-          <SectionHeading eyebrow="Leadership and staff" title="Our people" />
-          {(
-            <ul className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {teamMembers.map((m) => (
-                <li key={m.slug} className="overflow-hidden rounded-[1.6rem] border border-line bg-paper">
-                  <div className="relative aspect-[4/5] bg-charcoal">
-                    <Photo src={m.portrait} alt={`Portrait of ${m.name}`} sizes="(min-width:1024px) 25vw, 50vw" />
-                  </div>
-                  <div className="p-6">
-                    <h3 className="font-display text-lg font-bold text-charcoal">{m.name}</h3>
-                    <p className="text-sm font-semibold text-brand-green">{m.designation}</p>
-                    <p className="mt-1 text-xs uppercase tracking-[0.16em] text-muted">{m.department}</p>
-                    <p className="mt-4 text-sm leading-relaxed text-muted">{m.bio}</p>
-                    {m.linkedin && <a href={m.linkedin} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block text-sm font-semibold text-brand-slate underline-offset-4 hover:underline">LinkedIn</a>}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </section>
-      )}
+      <TeamSection />
 
       <section className="bg-charcoal py-24 text-white">
         <div className="mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-8 px-5 md:flex-row md:items-center md:px-10">

@@ -1,3 +1,5 @@
+import { JsonLd } from "@/lib/json-ld";
+import { breadcrumbSchema } from "@/lib/schema";
 import type { Metadata } from "next";
 import { MapPin, Mail, Phone, MessageCircle } from "lucide-react";
 import { company, whatsappHref } from "@/content/company";
@@ -15,6 +17,7 @@ export const metadata: Metadata = buildMetadata({
 export default function ContactPage() {
   return (
     <>
+      <JsonLd data={breadcrumbSchema("/contact")} />
       <PageHero
         compact
         eyebrow="Contact us"

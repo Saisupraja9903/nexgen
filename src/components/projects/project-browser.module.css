@@ -1,0 +1,22 @@
+.logoTrack {
+  display: flex;
+  width: max-content;
+  animation: scroll-logos 32s linear infinite;
+}
+
+.logoTrack:hover {
+  animation-play-state: paused;
+}
+
+@keyframes scroll-logos {
+  to {
+    transform: translateX(calc(-100% / 3));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logoTrack {
+    width: 100%;
+    animation: none;
+  }
+}

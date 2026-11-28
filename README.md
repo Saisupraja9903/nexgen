@@ -55,3 +55,31 @@ Needed from NexGen:
 7. **Wooden floor specification.** The brochure text says hard maple on a plywood/batten layer with rubber pads. Its diagram says 20 mm bamboo, 45 mm LVL sleepers and 10 mm EVA pads. The site uses the text version and publishes no thicknesses for wood.
 8. **Exact colour values** for the acrylic and EPDM swatches. The brochure gives colour names only, so on-screen swatches are approximations.
 9. **Legal review** of the Privacy Policy and Terms (both are general drafts).
+
+## SEO setup
+
+All SEO additions are invisible and work in the static export. No search ranking is guaranteed.
+
+- `NEXT_PUBLIC_SITE_URL`: production canonical origin, currently `https://nexgensports.in`. Set it before building; use the same preferred HTTPS host consistently.
+- `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`: optional Search Console HTML-tag token (the `content` value only). Blank means no verification tag.
+- `NEXT_PUBLIC_GA_MEASUREMENT_ID`: optional GA4 web-stream ID such as `G-XXXXXXXXXX`. Blank means no Analytics scripts or requests. Analytics loads with `next/script` after the page becomes interactive. Enable enhanced measurement > Page views > browser-history changes in GA4 for Next.js client navigation; do not add a second manual page-view tracker. Verify one event per navigation in DebugView.
+- All `NEXT_PUBLIC_*` values are public build-time settings. Set them for the Production environment in Vercel, then rebuild/redeploy. This work does not configure any external account or deploy the site.
+
+After deployment:
+1. In [Google Search Console](https://search.google.com/search-console/), add a Domain property and verify the DNS TXT record, or add the exact HTTPS URL-prefix property and use the HTML-tag token above.
+2. Submit `https://nexgensports.in/sitemap.xml` under Sitemaps. Use URL Inspection on the homepage, key products and solutions; request indexing after checking the live canonical and indexability.
+3. Check `/robots.txt`, `/sitemap.xml`, `/llms.txt`, social previews and [Google's Rich Results Test](https://search.google.com/test/rich-results). Product data intentionally has no prices, offers or ratings, so product-rich-result eligibility is not promised. Article dates are omitted because none are verified.
+4. Create/verify the real Google Business Profile with the existing company name, contact details, address and accurate service areas. Keep those details consistent in relevant directory listings. Add genuine installation photographs, verified project records and real customer reviews; never fabricate them. These are manual business tasks, not changes made by this setup.
+5. Measure search impressions/clicks in Search Console and Analytics if enabled. `llms.txt` is a descriptive resource, not a Google ranking directive.
+
+`src/lib/schema.ts` supplies LocalBusiness, WebSite, Product, Service, Article and route-based BreadcrumbList data. `src/lib/json-ld.tsx` emits script tags only. No FAQ, review or rating schema is added. `/projects/_none/` is the existing empty-project static-export sentinel: it renders the not-found view, is noindex and is excluded from the sitemap. Serve unknown URLs with an actual 404 status using the exported `404.html`.
+
+The sitemap's `CONTENT_LAST_MODIFIED` constant in `src/app/sitemap.ts` is fixed to the content revision date; update it when published content changes, not on every build. Robots and sitemap paths retain their existing URLs. Icons are padded derivatives of the unchanged logo.
+
+Verification: run `npm run typecheck`, then `npm run build`. Inspect exported HTML for JSON-LD, canonical, Open Graph, Twitter and robots tags. Development uses `.next-dev` and production uses `.next`, so their caches are isolated. Run only one development server; use `npm run preview` for production navigation measurements. Heading, image-size and linking audit findings are reported separately; existing images, visible content and components remain unchanged.
+
+References: [LocalBusiness data](https://developers.google.com/search/docs/appearance/structured-data/local-business), [GA4 browser-history measurement](https://developers.google.com/analytics/devguides/collection/ga4/single-page-applications).
+
+## Responsive HD photos
+
+Large PNG photographs now have lossless WebP variants at responsive widths. `Photo` selects a suitable width for the display and device pixel ratio, with responsive priority preloading for heroes. Original HD uploads and full-image viewers remain unchanged. The `predev` and `prebuild` scripts automatically refresh changed large PNGs (unchanged derivatives are reused). After replacing a PNG during an already-running dev session, run `node scripts/optimize-photos.mjs`. Commit the generated `public/images/responsive/` files plus `src/lib/photo-variants.ts`. Content-hashed filenames avoid stale immutable caches. No runtime image server is required.

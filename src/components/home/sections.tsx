@@ -10,8 +10,8 @@ import { Eyebrow, SectionHeading } from "@/components/common/section-heading";
 import { PitchArt } from "@/components/common/pitch-art";
 import { siteMedia } from "@/content/site-media";
 import { cn } from "@/lib/utils";
-import { VinylImageViewer } from "./vinyl-image-viewer";
 import { CourtArchitectureOverlay } from "./court-architecture-overlay";
+import { VinylImageViewer } from "./vinyl-image-viewer";
 
 // Homepage-only image choices; product detail pages retain their existing imagery.
 const homeFlooringImages: Partial<Record<string, { src: string; alt: string }>> = {
@@ -123,27 +123,27 @@ export function SolutionsGrid() {
   );
 }
 
-type SportTile = { name: string; image: string; alt: string; position?: string; architecture?: string };
+type SportTile = { name: string; image: string; alt: string; position?: string; architecture?: string; previewPhoto?: boolean };
 
 const outdoorSports: SportTile[] = [
-  { name: "Football", image: "/images/photos/synthetic-turf-football-flooring.webp", alt: "Football players on a green synthetic turf pitch" },
-  { name: "Cricket", image: "/images/photos/turf-cricket-indoor.jpg", alt: "Cricket practice pitch in turf with netting" },
+  { name: "Football", image: "/images/photos/synthetic-turf-football-flooring.webp", alt: "Football players on a green synthetic turf pitch", architecture: "/images/photos/football pitch.png" },
+  { name: "Cricket", image: "/images/photos/turf-cricket-indoor.jpg", alt: "Cricket practice pitch in turf with netting", architecture: "/images/photos/cricketpitch.png" },
   { name: "Hockey", image: "/images/photos/a4.jpeg", alt: "Hockey stick and balls on a blue synthetic hockey playing surface", architecture: "/images/photos/hockey court.jpg" },
-  { name: "Tennis", image: "/images/photos/acrylic-tennis-courts.jpg", alt: "Aerial view of blue outdoor tennis courts with green surrounds", architecture: "/images/photos/TENNIS COURT.jpg" },
-  { name: "Running tracks", image: "/images/photos/outdoor-running-track-flooring.webp", alt: "Outdoor red running track with numbered lanes beside a sports field" },
-  { name: "Playgrounds", image: "/images/photos/epdm-flooring.webp", alt: "Colorful EPDM playground surface beneath slides and swings" },
-  { name: "Multi-purpose courts", image: "/images/photos/acrylic-flooring.png", alt: "Outdoor blue multi-purpose court with a tennis net and basketball hoops" },
+  { name: "Tennis", image: "/images/photos/acrylic-tennis-courts.jpg", alt: "Aerial view of blue outdoor tennis courts with green surrounds", architecture: "/images/photos/tennis court.png" },
+  { name: "Running tracks", image: "/images/photos/outdoor-running-track-flooring.webp", alt: "Outdoor red running track with numbered lanes beside a sports field", architecture: "/images/photos/running track.jpg" },
+  { name: "Playgrounds", image: "/images/photos/epdm-flooring.webp", alt: "Colorful EPDM playground surface beneath slides and swings", architecture: "/images/photos/playground.jpg" },
+  { name: "Multi-purpose courts", image: "/images/photos/acrylic-flooring.png", alt: "Outdoor blue multi-purpose court with a tennis net and basketball hoops", architecture: "/images/photos/multi-purpose courts.png" },
 ];
 
 const indoorSports: SportTile[] = [
-  { name: "Badminton", image: "/images/photos/indoor-badminton-arena.jpg", alt: "Indoor badminton arena with green flooring", position: "center bottom" },
-  { name: "Basketball", image: "/images/photos/indoor-multipurpose-flooring.png", alt: "Indoor basketball facility with blue sports flooring and basketball hoops", architecture: "/images/photos/BASKET BALL.jpg" },
-  { name: "Volleyball", image: "/images/photos/wooden-sports-court-flooring.png", alt: "Indoor volleyball court with wooden sports flooring, a net and players", architecture: "/images/photos/VOLLEY BALL.jpg" },
+  { name: "Badminton", image: "/images/photos/badimintonn.png", alt: "Green indoor badminton courts with a central net and spectator seating", position: "center bottom", architecture: "/images/photos/badmintion.png" },
+  { name: "Basketball", image: "/images/photos/basketballl.png", alt: "Indoor wooden basketball court with blue markings and hoops at both ends", architecture: "/images/photos/BASKET BALL.jpg" },
+  { name: "Volleyball", image: "/images/photos/volleyball.png", alt: "Indoor volleyball court", architecture: "/images/photos/VOLLEY BALL.jpg" },
   { name: "Squash", image: "/images/photos/a3.jpeg", alt: "Indoor squash court with wooden flooring, red boundary lines, rackets and a ball", architecture: "/images/photos/squash court.jpg" },
-  { name: "Gymnasiums", image: "/images/photos/gym-interior-rubber.jpg", alt: "Gym with rubber flooring and equipment" },
+  { name: "Gymnasiums", image: "/images/photos/gym-interior-rubber.jpg", alt: "Gym with rubber flooring and equipment", architecture: "/images/photos/Gymnasiums.png" },
   { name: "Indoor sports halls", image: "/images/photos/indoor-sports-hall.jpg", alt: "Indoor sports hall with a wooden playing court and spectator seating" },
   { name: "Wooden sports flooring", image: "/images/photos/wooden-court-markings.jpg", alt: "Wooden sports flooring with clearly marked court boundaries" },
-  { name: "Vinyl Sports Flooring", image: "/images/photos/vinyl-indoor-court.jpg", alt: "Green indoor vinyl sports flooring with multiple court markings" },
+  { name: "Vinyl Flooring", image: "/images/photos/vinyl-indoor-court.jpg", alt: "Green indoor vinyl sports flooring with multiple court markings", previewPhoto: true },
 ];
 
 function SportGrid({ title, items, tone }: { title: string; items: SportTile[]; tone: "outdoor" | "indoor" }) {
@@ -151,28 +151,21 @@ function SportGrid({ title, items, tone }: { title: string; items: SportTile[]; 
     <div>
       <h3 className="font-display text-2xl font-bold text-white">{title}</h3>
       <div className="mt-6 grid grid-cols-2 gap-3 md:gap-4">
-        {items.map((s, i) => (
-          s.name === "Vinyl Sports Flooring" ? (
-            <Reveal key={s.name} delay={(i % 4) * 0.06} className="min-w-0 self-start">
-              <VinylImageViewer src={s.image} alt={s.alt} />
-              <span className="sr-only"> (indoor)</span>
+        {items.map((s, i) => {
+          const card = (
+            <Reveal key={s.name} delay={(i % 4) * 0.06} className={cn("group relative aspect-[4/3] overflow-hidden rounded-2xl bg-brand-slate-deep", i === 0 && "col-span-2 aspect-[16/9]")}>
+              <Photo src={s.image} alt={s.alt} position={s.position} sizes={i === 0 ? "(min-width:1024px) 50vw, 100vw" : "(min-width:1024px) 25vw, 50vw"} className="transition-transform duration-[1200ms] ease-premium group-hover:scale-110" />
+              <div className="absolute inset-0 bg-gradient-to-t from-charcoal/85 via-charcoal/10 to-transparent" aria-hidden="true" />
+              <p className="absolute bottom-4 left-4 right-4 font-display text-base font-semibold text-white md:text-lg">
+                {s.name}
+              </p>
+              <span className="sr-only">{tone === "outdoor" ? " (outdoor)" : " (indoor)"}</span>
+              {s.architecture && <CourtArchitectureOverlay sport={s.name} src={s.architecture} />}
             </Reveal>
-          ) : (
-          <Reveal key={s.name} delay={(i % 4) * 0.06} className={cn("group relative aspect-[4/3] overflow-hidden rounded-2xl bg-brand-slate-deep", i === 0 && "col-span-2 aspect-[16/9]")}>
-            {s.name !== "Vinyl Sports Flooring" && (
-              <>
-                <Photo src={s.image} alt={s.alt} position={s.position} sizes="(min-width:1024px) 25vw, 50vw" className="transition-transform duration-[1200ms] ease-premium group-hover:scale-110" />
-                <div className="absolute inset-0 bg-gradient-to-t from-charcoal/85 via-charcoal/10 to-transparent" aria-hidden="true" />
-              </>
-            )}
-            <p className={cn("font-display text-base font-semibold text-white md:text-lg", s.name !== "Vinyl Sports Flooring" && "absolute bottom-4 left-4 right-4")}>
-              {s.name}
-            </p>
-            <span className="sr-only">{tone === "outdoor" ? " (outdoor)" : " (indoor)"}</span>
-            {s.architecture && <CourtArchitectureOverlay sport={s.name} src={s.architecture} />}
-          </Reveal>
-          )
-        ))}
+          );
+
+          return s.previewPhoto ? <VinylImageViewer key={s.name} title={s.name}>{card}</VinylImageViewer> : card;
+        })}
       </div>
     </div>
   );

@@ -1,0 +1,79 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.cards {
+  display: flex;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.cards::-webkit-scrollbar {
+  display: none;
+}
+
+.item {
+  flex: 0 0 13rem;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.card {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  perspective: 1000px;
+}
+
+.rotator {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 650ms ease-in-out;
+}
+
+.rotator[data-flipped="true"],
+.back {
+  transform: rotateY(180deg);
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+@media (min-width: 40rem) {
+  .item {
+    flex-basis: 15rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rotator {
+    transition: none;
+  }
+}
+.background {
+  background-color: #5b676b;
+  background-image: linear-gradient(rgb(0 0 0 / 64%), rgb(0 0 0 / 64%)), url("/brand/nexgen-logo.png");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover, min(84%, 74rem) auto;
+}
+

@@ -1,22 +1,24 @@
 import type { Metadata } from "next";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata, homeDescription, homeTitle } from "@/lib/seo";
+import { JsonLd } from "@/lib/json-ld";
+import { websiteSchema } from "@/lib/schema";
 import { Hero } from "@/components/home/hero";
 import { Intro, SolutionsGrid, OutdoorIndoor, WhyNexGen, WorkAndTeam, FinalCta } from "@/components/home/sections";
 import { InstallProcess } from "@/components/home/install-process";
 
 const homeMeta = buildMetadata({
-  title: "NexGen Sports Infra | Sports Flooring & Sports Infrastructure in India",
-  description:
-    "Sports synthetic turf, acrylic courts, EPDM playgrounds, athletic tracks, wooden and vinyl indoor floors and rubber gym flooring from NexGen Sports Infra, Hyderabad.",
+  title: homeTitle,
+  description: homeDescription,
   path: "/",
 });
 
 // The root page's own title is not run through the layout's "%s | NexGen" template, so set it in full.
-export const metadata: Metadata = { ...homeMeta, title: { absolute: "NexGen Sports Infra | Sports Flooring & Sports Infrastructure in India" } };
+export const metadata: Metadata = homeMeta;
 
 export default function HomePage() {
   return (
     <>
+      <JsonLd data={websiteSchema()} />
       <Hero />
       <Intro />
       <SolutionsGrid />

@@ -8,6 +8,8 @@ import { PageHero } from "@/components/layout/page-hero";
 import { ButtonLink } from "@/components/ui/button";
 import { Gallery } from "@/components/common/gallery";
 import { Reveal } from "@/components/common/reveal";
+import { JsonLd } from "@/lib/json-ld";
+import { breadcrumbSchema } from "@/lib/schema";
 
 type Params = Promise<{ slug: string }>;
 
@@ -42,6 +44,7 @@ export default async function ProjectRoute({ params }: { params: Params }) {
 
   return (
     <>
+      <JsonLd data={breadcrumbSchema(`/projects/${p.slug}`)} />
       <PageHero eyebrow={p.category} title={p.title} description={p.location} image={p.images[0]?.src ?? "/images/photos/turf-football-aerial.jpg"} imageAlt={p.images[0]?.alt ?? p.title}>
         <ButtonLink href="/contact/" size="lg">Start a similar project</ButtonLink>
       </PageHero>

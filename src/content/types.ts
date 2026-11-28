@@ -91,7 +91,7 @@ export type Insight = {
   title: string;
   excerpt: string;
   category: string;
-  sections: { heading: string; body: string[] }[];
+  sections: { heading: string; body: string[]; sources?: { label: string; href: string }[] }[];
 };
 
 export type TeamDepartment = {
@@ -109,6 +109,7 @@ export type TeamMember = {
   department: string;
   bio: string;
   portrait: string;
+  portraitPosition?: string;
   linkedin?: string;
 };
 

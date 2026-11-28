@@ -1,3 +1,5 @@
+import { JsonLd } from "@/lib/json-ld";
+import { breadcrumbSchema } from "@/lib/schema";
 import type { Metadata } from "next";
 import { projects } from "@/content/projects";
 import { buildMetadata } from "@/lib/seo";
@@ -14,6 +16,7 @@ export const metadata: Metadata = buildMetadata({
 export default function ProjectsPage() {
   return (
     <>
+      <JsonLd data={breadcrumbSchema("/projects")} />
       <PageHero
         compact
         background={<ProjectBannerBackground />}

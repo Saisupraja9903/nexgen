@@ -1,12 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Mail, MapPin, Phone } from "lucide-react";
+import { Facebook, Instagram, Linkedin, Mail, MapPin, Phone } from "lucide-react";
 import { company, mainNav, whatsappHref } from "@/content/company";
 import { solutions } from "@/content/solutions";
 import { products } from "@/content/products";
 
 /** Top-level pages only; solutions and products have their own columns. */
 const quick = mainNav.filter((i) => !("children" in i));
+const GOOGLE_MAPS_LINK = "https://share.google/S9DW4LDZ1AbIENamV";
+const footerSocials = [
+  { label: "Instagram", href: "https://www.instagram.com/its_nexgen/", Icon: Instagram },
+  { label: "LinkedIn", href: "https://in.linkedin.com/company/nexgen-sports-infra-private-limited", Icon: Linkedin },
+  { label: "Facebook", href: "https://www.facebook.com/nexgensportsinfraindia", Icon: Facebook },
+];
 
 export function SiteFooter() {
   return (
@@ -21,17 +27,20 @@ export function SiteFooter() {
             <p className="mt-6 max-w-sm text-sm leading-relaxed text-white/65">
               NexGen Sports Infra Private Limited designs, supplies and installs sports surfaces and facilities. {company.tagline}
             </p>
-            {company.social.length > 0 && (
-              <ul className="mt-6 flex gap-3">
-                {company.social.map((s) => (
-                  <li key={s.href}>
-                    <a href={s.href} target="_blank" rel="noopener noreferrer" className="rounded-full border border-white/15 px-4 py-2 text-sm hover:border-turf hover:text-turf">
-                      {s.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <ul aria-label="Social media" className="mt-4 flex flex-wrap gap-3">
+              {footerSocials.map(({ label, href, Icon }) => (
+                <li key={href}>
+                  <a href={href} aria-label={label} target="_blank" rel="noopener noreferrer" className="flex size-11 items-center justify-center rounded-full border border-white/15 text-white/75 hover:border-turf hover:text-turf focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turf">
+                    <Icon className="size-5" aria-hidden="true" />
+                  </a>
+                </li>
+              ))}
+              <li>
+                <a href={GOOGLE_MAPS_LINK} aria-label="Find us on Google Maps" title="Find us on Google Maps" target="_blank" rel="noopener noreferrer" className="flex size-11 items-center justify-center rounded-full border border-white/15 text-white/75 hover:border-turf hover:text-turf focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-turf">
+                  <MapPin className="size-5" aria-hidden="true" />
+                </a>
+              </li>
+            </ul>
           </div>
 
           <FooterCol title="Quick links">

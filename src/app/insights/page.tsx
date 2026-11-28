@@ -1,3 +1,5 @@
+import { JsonLd } from "@/lib/json-ld";
+import { breadcrumbSchema } from "@/lib/schema";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -15,6 +17,7 @@ export const metadata: Metadata = buildMetadata({
 export default function InsightsPage() {
   return (
     <>
+      <JsonLd data={breadcrumbSchema("/insights")} />
       <PageHero
         compact
         eyebrow="Insights"

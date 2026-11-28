@@ -35,10 +35,10 @@ export function InstallProcess() {
   const [pinned, setPinned] = useState(false);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || window.innerWidth < 1024 || window.innerHeight < 760) return;
-    setPinned(true);
-    setActive(0);
-    const ctx = gsap.context(() => {
+    const media = gsap.matchMedia();
+    media.add("(min-width: 1024px) and (min-height: 760px) and (prefers-reduced-motion: no-preference)", () => {
+      setPinned(true);
+      setActive(0);
       ScrollTrigger.create({
         trigger: wrap.current,
         start: "top top+=90",
@@ -49,11 +49,12 @@ export function InstallProcess() {
           setActive(Math.min(steps.length - 1, Math.floor(self.progress * steps.length)));
         },
       });
+      return () => {
+        setPinned(false);
+        setActive(steps.length - 1);
+      };
     }, wrap);
-    return () => {
-      ctx.revert();
-      setPinned(false);
-    };
+    return () => media.revert();
   }, []);
 
   return (
@@ -67,8 +68,8 @@ export function InstallProcess() {
           description="Every NexGen installation follows the same seven stages. The specific layers depend on the system chosen for the facility."
         />
 
-        <div ref={wrap} className="mt-16 grid gap-12 lg:mt-20 lg:grid-cols-12 lg:items-center">
-          <div className="lg:col-span-5">
+        <div ref={wrap} className="mt-10 grid grid-cols-1 gap-8 md:mt-16 lg:mt-20 lg:grid-cols-12 lg:items-center lg:gap-12">
+          <div className="min-w-0 lg:col-span-5">
             <div className="flex items-center gap-4" aria-hidden="true">
               <span className="font-display text-6xl font-bold text-turf tabular-nums">{String(active + 1).padStart(2, "0")}</span>
               <span className="font-display text-sm uppercase tracking-[0.2em] text-white/50">/ {String(steps.length).padStart(2, "0")}</span>
@@ -91,7 +92,7 @@ export function InstallProcess() {
                         <span className="font-display text-sm font-bold text-turf">{String(i + 1).padStart(2, "0")}</span>
                         <span>
                           <span className="block font-display text-lg font-semibold">{s.title}</span>
-                          <span className={cn("block text-sm leading-relaxed text-white/65 transition-all duration-500", showText ? "mt-1 max-h-24 opacity-100" : "max-h-0 overflow-hidden opacity-0")}>
+                          <span className={cn("block text-sm leading-relaxed text-white/65 transition-opacity duration-500", showText ? "mt-1 opacity-100" : "max-h-0 overflow-hidden opacity-0")}>
                             {s.text}
                           </span>
                         </span>
@@ -106,22 +107,22 @@ export function InstallProcess() {
             </div>
           </div>
 
-          <div className="relative lg:col-span-7">
-            <div className="relative mx-auto aspect-[4/3] w-full max-w-2xl overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-b from-brand-slate-deep/60 to-charcoal p-8 md:p-12">
-              <p className="absolute left-8 top-8 font-display text-xs uppercase tracking-[0.2em] text-white/50">Layer diagram · indicative</p>
-              <div className="absolute inset-x-12 bottom-14 top-20 flex flex-col justify-end gap-2">
+          <div className="relative min-w-0 lg:col-span-7">
+            <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-b from-brand-slate-deep/60 to-charcoal p-4 sm:gap-6 sm:p-8 xl:min-h-[30rem] xl:px-12 xl:pb-14">
+              <p className="font-display text-xs uppercase tracking-[0.2em] text-white/50">Layer diagram · indicative</p>
+              <div className="mt-auto flex flex-col gap-2">
                 {stack.map((layer) => {
                   const on = active >= layer.from;
                   return (
-                    <div key={layer.label} className={cn("flex h-14 items-center justify-between rounded-xl px-5 text-sm font-medium transition-all duration-700 ease-premium", layer.tone, on ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0")}>
-                      <span>{layer.label}</span>
-                      <span className="text-white/60">{on ? "in place" : ""}</span>
+                    <div key={layer.label} aria-hidden={!on} className={cn("flex min-h-12 items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm font-medium transition-all duration-700 ease-premium motion-reduce:transition-none sm:min-h-14 sm:px-5", layer.tone, on ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0")}>
+                      <span className="min-w-0">{layer.label}</span>
+                      <span className="shrink-0 text-xs text-white/70 sm:text-sm">in place</span>
                     </div>
                   );
                 })}
               </div>
             </div>
-            <div className="mx-auto mt-6 flex max-w-2xl items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+            <div className="mx-auto mt-6 flex max-w-2xl flex-col items-start gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:flex-row sm:items-center">
               <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-xl bg-white">
                 <Image src="/images/process/turf-installation-sheet.jpg" alt="" fill sizes="96px" className="object-cover object-top" />
               </div>

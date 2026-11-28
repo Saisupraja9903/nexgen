@@ -21,7 +21,7 @@ export const company = {
   website: "nexgensports.in",
   address: {
     line1: "H No: 4-59P, 60 & 61, Palkala's Residency, 4th Floor",
-    line2: "Road No. 24, Survey of India Colony, Ayyappa Society",
+    line2: "Road No. 40, Survey of India Colony, Ayyappa Society",
     line3: "Madhapur, Hyderabad, Telangana 500081",
   },
   social: [] as { label: string; href: string }[],

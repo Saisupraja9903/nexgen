@@ -5,6 +5,8 @@ import { ArrowLeft } from "lucide-react";
 import { insights, insightBySlug } from "@/content/insights";
 import { buildMetadata } from "@/lib/seo";
 import { Reveal } from "@/components/common/reveal";
+import { JsonLd } from "@/lib/json-ld";
+import { articleSchema, breadcrumbSchema } from "@/lib/schema";
 
 type Params = Promise<{ slug: string }>;
 
@@ -25,7 +27,8 @@ export default async function InsightRoute({ params }: { params: Params }) {
   if (!a) notFound();
   return (
     <article className="bg-paper pb-28 pt-40 md:pt-48">
-      <div className="mx-auto max-w-[760px] px-5 md:px-0">
+      <JsonLd data={[articleSchema(a), breadcrumbSchema(`/insights/${a.slug}`)]} />
+      <div className="mx-auto w-full max-w-[808px] px-5 sm:px-6">
         <Link href="/insights" className="inline-flex items-center gap-2 text-sm font-semibold text-brand-green hover:underline underline-offset-4">
           <ArrowLeft className="size-4" aria-hidden="true" /> All insights
         </Link>
@@ -41,6 +44,15 @@ export default async function InsightRoute({ params }: { params: Params }) {
               <div className="mt-4 space-y-4 text-[1.02rem] leading-relaxed text-ink/85">
                 {s.body.map((p) => <p key={p}>{p}</p>)}
               </div>
+              {s.sources && (
+                <ul aria-label="References" className="mt-4 space-y-2 border-l-2 border-line pl-4 text-sm">
+                  {s.sources.map(({ label, href }) => (
+                    <li key={href}>
+                      <a href={href} className="font-semibold text-brand-green underline underline-offset-4">{label}</a>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </section>
           ))}
         </div>
