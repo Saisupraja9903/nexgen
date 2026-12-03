@@ -95,28 +95,4 @@ export const sampleTeamMembers: TeamMember[] = [
     bio: "Sources materials and equipment, coordinates with suppliers, and schedules deliveries to keep installations on track.",
     portrait: "/images/team/hithakshi.jpeg",
   },
-  {
-    slug: "business-development",
-    name: "Team Member 6",
-    designation: "Business Development",
-    department: "Business Development",
-    bio: "Works with clients to understand their needs and shape the project brief.",
-    portrait: "/images/photos/indoor-sports-hall.jpg",
-  },
-  {
-    slug: "project-coordinator",
-    name: "Team Member 7",
-    designation: "Project Coordinator",
-    department: "Project Execution",
-    bio: "Tracks project milestones and keeps teams informed about upcoming work.",
-    portrait: "/images/photos/running-track-lanes.jpg",
-  },
-  {
-    slug: "support-team",
-    name: "Team Member 8",
-    designation: "Support Team",
-    department: "Operations & Maintenance",
-    bio: "Helps clients with handover questions and routine facility care.",
-    portrait: "/images/photos/wooden-court-markings.jpg",
-  },
 ];

@@ -24,8 +24,8 @@ export default function TeamPage() {
         eyebrow="Our team"
         title="Organised around the work."
         description="NexGen's team is grouped by what each person does on a project: planning, building, checking, selling and maintaining."
-        image="/images/photos/outdoor-running-track-flooring.png"
-        imageAlt="Red athletics track with numbered lanes surrounding a green sports field"
+        image="/images/team/Team.png"
+        imageAlt="Team members reviewing sports facility plans around a conference table"
         imageAspectRatio={3 / 2}
         position="center"
       />

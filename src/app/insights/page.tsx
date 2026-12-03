@@ -23,8 +23,8 @@ export default function InsightsPage() {
         eyebrow="Insights"
         title="Technical guides for sports surfaces."
         description="Plain-language explanations of how NexGen's systems are built and how to choose between them."
-        image="/images/photos/a3.jpeg"
-        imageAlt="Indoor squash court with wooden flooring, red boundary markings, rackets and a ball"
+        image="/images/team/insight.png"
+        imageAlt="Technician inspecting the layers beneath an indoor sports court"
         imageAspectRatio={1}
         imageClassName="max-w-[400px] lg:mx-0"
         position="center bottom"
